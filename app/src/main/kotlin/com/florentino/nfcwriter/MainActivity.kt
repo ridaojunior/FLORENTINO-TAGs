@@ -23,7 +23,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
 
-    private enum class Mode { READ, URL, TEXT, COPY, MEMORY, ERASE, PASSWORD, LOCK }
+    private enum class Mode { READ, URL, TEXT, COPY, MEMORY, ERASE, PASSWORD, LOCK, PIX }
 
     private var nfcAdapter: NfcAdapter? = null
     private var mode = Mode.READ
@@ -50,6 +50,9 @@ class MainActivity : Activity() {
     private lateinit var screenFunction: View
     private var inMenu = true
     private lateinit var waitButtons: List<Button>
+    private lateinit var etPixKey: EditText
+    private lateinit var etPixName: EditText
+    private lateinit var etPixCity: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +71,7 @@ class MainActivity : Activity() {
             Mode.ERASE to findViewById(R.id.panelErase),
             Mode.PASSWORD to findViewById(R.id.panelPassword),
             Mode.LOCK to findViewById(R.id.panelLock),
+            Mode.PIX to findViewById(R.id.panelPix),
         )
         tabs = mapOf(
             Mode.READ to findViewById(R.id.tabRead),
@@ -78,6 +82,7 @@ class MainActivity : Activity() {
             Mode.ERASE to findViewById(R.id.tabErase),
             Mode.PASSWORD to findViewById(R.id.tabPassword),
             Mode.LOCK to findViewById(R.id.tabLock),
+            Mode.PIX to findViewById(R.id.tabPix),
         )
         tabs.forEach { (m, b) -> b.setOnClickListener { selectMode(m) } }
 
@@ -86,7 +91,19 @@ class MainActivity : Activity() {
         val btnErase = findViewById<Button>(R.id.btnWaitErase)
         val btnLock = findViewById<Button>(R.id.btnWaitLock)
         val btnPwd = findViewById<Button>(R.id.btnWaitPwd)
-        waitButtons = listOf(btnUrl, btnText, btnErase, btnPwd, btnLock)
+        val btnPix = findViewById<Button>(R.id.btnWaitPix)
+        etPixKey = findViewById(R.id.etPixKey)
+        etPixName = findViewById(R.id.etPixName)
+        etPixCity = findViewById(R.id.etPixCity)
+        btnPix.setOnClickListener {
+            try {
+                val p = buildPixPayload(etPixKey.text.toString(), etPixName.text.toString(), etPixCity.text.toString())
+                arm("Aproxime a tag para GRAVAR o Pix.\n\nPayload:\n$p")
+            } catch (e: IllegalArgumentException) {
+                showOutput("ERRO: ${e.message}")
+            }
+        }
+        waitButtons = listOf(btnUrl, btnText, btnErase, btnPwd, btnLock, btnPix)
         btnCopyStart = findViewById(R.id.btnCopyStart)
         etPwd = findViewById(R.id.etPwd)
         etPack = findViewById(R.id.etPack)
@@ -174,7 +191,7 @@ class MainActivity : Activity() {
         inMenu = false
         menuScroll.visibility = View.GONE
         screenFunction.visibility = View.VISIBLE
-        waitButtons.forEach { it.text = "Aguardar tag" }
+        waitButtons.forEach { it.text = idleText(it) }
         showOutput(
             when (m) {
                 Mode.READ -> "Aproxime uma tag para ler."
@@ -191,7 +208,7 @@ class MainActivity : Activity() {
         copySource = null
         copySourceUid = null
         btnCopyStart.text = "Iniciar cópia"
-        waitButtons.forEach { it.text = "Aguardar tag" }
+        waitButtons.forEach { it.text = idleText(it) }
         inMenu = true
         screenFunction.visibility = View.GONE
         menuScroll.visibility = View.VISIBLE
@@ -202,6 +219,9 @@ class MainActivity : Activity() {
         if (!inMenu) showMenu() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
+    private fun idleText(b: Button) =
+        if (b.id == R.id.btnWaitPix) "GRAVAR NA TAG" else "Aguardar tag"
+
     private fun arm(message: String) {
         armed = true
         waitButtons.forEach { it.text = "Aguardando tag..." }
@@ -210,7 +230,7 @@ class MainActivity : Activity() {
 
     private fun disarm() {
         armed = false
-        waitButtons.forEach { it.text = "Aguardar tag" }
+        waitButtons.forEach { it.text = idleText(it) }
     }
 
     private fun showOutput(s: String) {
@@ -289,6 +309,9 @@ class MainActivity : Activity() {
         }
         val urlText = etUrl.text.toString().trim()
         val plainText = etText.text.toString()
+        val pixKey = etPixKey.text.toString()
+        val pixName = etPixName.text.toString()
+        val pixCity = etPixCity.text.toString()
         val pwdHex = etPwd.text.toString()
         val packHex = etPack.text.toString()
         val setPwd = rbPwdSet.isChecked
@@ -308,6 +331,11 @@ class MainActivity : Activity() {
                     Mode.COPY -> copyTag(tag, step, storedMsg, storedUid)
                     Mode.PASSWORD -> passwordTag(tag, setPwd, pwdHex, packHex)
                     Mode.LOCK -> lockTag(tag)
+                    Mode.PIX -> {
+                        val payload = buildPixPayload(pixKey, pixName, pixCity)
+                        writeMessage(tag, NdefMessage(arrayOf(textRecord(payload))), "Pix gravado com sucesso.") +
+                            "\n\nPayload:\n$payload"
+                    }
                 }
             } catch (e: Exception) {
                 "ERRO: ${e.javaClass.simpleName}: ${e.message ?: "falha na comunicação com a tag"}\n" +
@@ -514,6 +542,55 @@ class MainActivity : Activity() {
             s += ", dinâmicos=${hex(dyn.copyOfRange(0, 3), " ")}"
         }
         return s
+    }
+
+    // ---------------------------------------------------------------- Pix (BR Code estático)
+
+    private fun noAccents(s: String): String =
+        java.text.Normalizer.normalize(s.trim(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+            .uppercase()
+            .filter { it.code in 0x20..0x7E }
+
+    /** Campo EMV: ID (2) + tamanho (2 dígitos) + valor. */
+    private fun emv(id: String, value: String): String {
+        require(value.length <= 99) { "campo $id excede 99 caracteres" }
+        return id + "%02d".format(value.length) + value
+    }
+
+    /** CRC16/CCITT-FALSE: poli 0x1021, init 0xFFFF, sem reflexão, sem XOR final. */
+    private fun crc16(s: String): String {
+        var crc = 0xFFFF
+        for (b in s.toByteArray(Charsets.US_ASCII)) {
+            crc = crc xor ((b.toInt() and 0xFF) shl 8)
+            repeat(8) {
+                crc = if (crc and 0x8000 != 0) (crc shl 1) xor 0x1021 else crc shl 1
+                crc = crc and 0xFFFF
+            }
+        }
+        return "%04X".format(crc)
+    }
+
+    private fun buildPixPayload(rawKey: String, rawName: String, rawCity: String): String {
+        val key = rawKey.trim()
+        val name = noAccents(rawName).take(25)
+        val city = noAccents(rawCity).take(15)
+        require(key.isNotEmpty()) { "informe a chave Pix." }
+        require(key.length <= 77) { "chave Pix longa demais (máx. 77 caracteres)." }
+        require(key.all { it.code in 0x21..0x7E }) { "a chave Pix tem caracteres inválidos (sem espaços/acentos)." }
+        require(name.isNotEmpty()) { "informe o nome do recebedor." }
+        require(city.isNotEmpty()) { "informe a cidade." }
+
+        val body = emv("00", "01") +
+            emv("26", emv("00", "br.gov.bcb.pix") + emv("01", key)) +
+            emv("52", "0000") +
+            emv("53", "986") +
+            emv("58", "BR") +
+            emv("59", name) +
+            emv("60", city) +
+            emv("62", emv("05", "***")) +
+            "6304"
+        return body + crc16(body)
     }
 
     // ---------------------------------------------------------------- Copiar

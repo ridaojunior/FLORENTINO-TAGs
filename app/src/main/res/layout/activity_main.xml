@@ -40,6 +40,7 @@
             <Button android:id="@+id/tabErase" style="@style/MenuItem" android:text="🗑️   Apagar tag" />
             <Button android:id="@+id/tabPassword" style="@style/MenuItem" android:text="🔑   Senha" />
             <Button android:id="@+id/tabLock" style="@style/MenuItem" android:text="🔒   Bloquear tag" />
+            <Button android:id="@+id/tabPix" style="@style/MenuItem" android:text="💸   Pix" />
         </LinearLayout>
     </ScrollView>
 
@@ -236,6 +237,48 @@
                     android:id="@+id/btnWaitPwd"
                     style="@style/ActionButton"
                     android:text="Aguardar tag" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelPix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/etPixKey"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)"
+                    android:inputType="textEmailAddress|textNoSuggestions"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <EditText
+                    android:id="@+id/etPixName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Nome do recebedor (máx. 25, sem acentos)"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLength="25"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <EditText
+                    android:id="@+id/etPixCity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Cidade (máx. 15, sem acentos)"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLength="15"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnWaitPix"
+                    style="@style/ActionButton"
+                    android:text="GRAVAR NA TAG" />
             </LinearLayout>
 
             <LinearLayout
