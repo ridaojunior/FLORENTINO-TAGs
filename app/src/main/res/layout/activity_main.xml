@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fitsSystemWindows: mantém todo o conteúdo ABAIXO da status bar (relógio) e acima da barra de navegação -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/appBarTitle"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/app_name"
+        android:textColor="@color/accent"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:id="@+id/menuScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <Button android:id="@+id/tabRead" style="@style/MenuItem" android:text="📖   Ler tag" />
+            <Button android:id="@+id/tabUrl" style="@style/MenuItem" android:text="🔗   Gravar URL" />
+            <Button android:id="@+id/tabText" style="@style/MenuItem" android:text="📝   Gravar Texto" />
+            <Button android:id="@+id/tabCopy" style="@style/MenuItem" android:text="📋   Copiar tag" />
+            <Button android:id="@+id/tabMemory" style="@style/MenuItem" android:text="🧠   Ler Memória" />
+            <Button android:id="@+id/tabErase" style="@style/MenuItem" android:text="🗑️   Apagar tag" />
+            <Button android:id="@+id/tabPassword" style="@style/MenuItem" android:text="🔑   Senha" />
+            <Button android:id="@+id/tabLock" style="@style/MenuItem" android:text="🔒   Bloquear tag" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/screenFunction"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btnBack"
+            style="@style/TabButton"
+            android:layout_marginBottom="8dp"
+            android:text="← Voltar"
+            android:textColor="@color/accent" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/panelRead"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Aproxime uma tag NFC do aparelho para ler."
+                    android:textColor="@color/text_dim" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/etUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="https://exemplo.com"
+                    android:inputType="textUri"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnWaitUrl"
+                    style="@style/ActionButton"
+                    android:text="Aguardar tag" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/etText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Texto a gravar"
+                    android:inputType="textMultiLine"
+                    android:minLines="2"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnWaitText"
+                    style="@style/ActionButton"
+                    android:text="Aguardar tag" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelCopy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Copia os registros NDEF de uma tag de origem para uma tag de destino, em dois passos."
+                    android:textColor="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnCopyStart"
+                    style="@style/ActionButton"
+                    android:text="Iniciar cópia" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelMemory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Aproxime a tag para ler as páginas brutas (0x00 a 0x27) via NfcA READ."
+                    android:textColor="@color/text_dim" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelErase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Apaga / formata: grava uma mensagem NDEF vazia na tag, removendo o conteúdo atual."
+                    android:textColor="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnWaitErase"
+                    style="@style/ActionButton"
+                    android:text="Aguardar tag" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Funciona apenas com NTAG213/215/216 originais"
+                    android:textColor="@color/danger"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/rgPwd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbPwdSet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Definir senha"
+                        android:textColor="@color/text" />
+
+                    <RadioButton
+                        android:id="@+id/rbPwdRemove"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="Remover senha"
+                        android:textColor="@color/text" />
+                </RadioGroup>
+
+                <EditText
+                    android:id="@+id/etPwd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789abcdefABCDEF"
+                    android:hint="Nova senha: 8 dígitos hex (4 bytes)"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLength="8"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <EditText
+                    android:id="@+id/etPack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789abcdefABCDEF"
+                    android:hint="PACK: 4 dígitos hex (2 bytes)"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLength="4"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_dim" />
+
+                <Button
+                    android:id="@+id/btnWaitPwd"
+                    style="@style/ActionButton"
+                    android:text="Aguardar tag" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/panelLock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="ATENÇÃO: bloquear a tag é IRREVERSÍVEL. Depois disso ela ficará somente leitura para sempre. Grave o conteúdo ANTES de bloquear."
+                    android:textColor="@color/danger"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnWaitLock"
+                    style="@style/ActionButton"
+                    android:text="Aguardar tag" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:background="@color/surface">
+
+            <TextView
+                android:id="@+id/tvOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:textColor="@color/text"
+                android:textIsSelectable="true"
+                android:textSize="14sp" />
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>
